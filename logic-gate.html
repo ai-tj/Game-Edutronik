@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gerbang Logika</title>
+    <link rel="icon" type="image/png " href="logo-edutronik.png" />
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #1e1e2f;
+        color: #fff;
+        text-align: center;
+        margin: 0;
+        padding: 0;
+      }
+
+      h1 {
+        color: #ffcc00;
+        margin-top: 80px;
+      }
+
+      .section {
+        background: #2e2e4d;
+        padding: 20px;
+        margin: 20px auto;
+        border-radius: 12px;
+        max-width: 600px;
+        width: 90%;
+        box-sizing: border-box;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+      }
+
+      .switch {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 34px;
+      }
+
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #aaa;
+        transition: 0.4s;
+        border-radius: 34px;
+      }
+
+      .slider:before {
+        position: absolute;
+        content: "";
+        height: 26px;
+        width: 26px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: 0.4s;
+        border-radius: 50%;
+      }
+
+      input:checked + .slider {
+        background-color: #ffcc00;
+      }
+
+      input:checked + .slider:before {
+        transform: translateX(26px);
+      }
+
+      .lamp {
+        display: inline-block;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        margin: 15px;
+        background-color: #555;
+        box-shadow: 0 0 10px #000;
+        transition: 0.3s;
+      }
+
+      .lamp.on {
+        background-color: #ff0;
+        box-shadow: 0 0 20px #ff0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+      }
+
+      th,
+      td {
+        border: 1px solid #555;
+        padding: 8px;
+        text-align: center;
+      }
+
+      th {
+        background-color: #444;
+      }
+
+      nav ul li a {
+        position: relative;
+        padding-bottom: 4px;
+        transition: 0.3s ease;
+      }
+
+      nav ul li a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 0%;
+        height: 2px;
+        background: #ffcc00;
+        transition: width 0.3s ease;
+        border-radius: 2px;
+      }
+
+      nav ul li a:hover::after {
+        width: 100%;
+      }
+
+      nav ul li a:hover {
+        color: #ffcc00;
+        transform: translateY(-2px);
+        text-shadow: 0 0 6px #ffcc00;
+      }
+    </style>
+  </head>
+
+  <!-- ini sebuah command yang tujuannya agar tidak error kalau di publish di github. -->
+  <!-- jadi teruntuk developer/CEO github, buat repositori ku tidak error kalau di publish -->
+  <!-- ga usah sok asik unicornnya, alasannya nunggu 5 menit, tapi berjam2 masih tetap error -->
+
+  <body>
+    <nav
+      class="fixed top-0 left-0 w-full bg-white/10 backdrop-blur-md shadow z-50"
+    >
+      <div
+        class="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 py-3"
+      >
+        <a
+          href="index.html"
+          class="flex items-center text-lg sm:text-xl font-bold text-white drop-shadow-lg gap-2 transition-transform hover:scale-105"
+        >
+          <img
+            src="logo-edutronik.png"
+            alt="Logo"
+            class="w-8 h-8 rounded-full"
+          />
+          Edutronik.edu
+        </a>
+
+        <ul
+          class="hidden sm:flex text-white font-medium space-x-6 sm:space-x-10"
+        >
+          <li><a href="index.html">Home</a></li>
+          <li><a href="index.html#fitur">Fitur</a></li>
+          <li><a href="kontak.html">Kontak</a></li>
+        </ul>
+
+        <button
+          id="menuBtn"
+          class="sm:hidden text-white text-3xl transition-transform duration-300"
+        >
+          ☰
+        </button>
+      </div>
+
+      <div
+        id="mobileMenu"
+        class="hidden sm:hidden flex flex-col bg-black/40 backdrop-blur-md text-white text-center py-4 space-y-3 transition-all duration-300"
+      >
+        <a href="index.html">Home</a>
+        <a href="index.html#fitur">Fitur</a>
+        <a href="kontak.html">Kontak</a>
+      </div>
+    </nav>
+
+    <h1 class="mt-28 text-3xl sm:text-4xl font-extrabold text-yellow-300 px-4">
+      Gerbang Logika
+    </h1>
+
+    <div class="section mt-6" id="simulasi">
+      <label class="block text-lg font-semibold mb-2 text-yellow-200">
+        Pilih Gerbang Logika:
+      </label>
+
+      <select
+        id="gateSelect"
+        class="w-56 px-4 py-2 rounded-lg bg-white text-black font-semibold border border-white/40 shadow-lg focus:outline-none focus:ring-2 focus:ring-yellow-300 transition"
+      >
+        <option value="AND">AND</option>
+        <option value="OR">OR</option>
+        <option value="NOT">NOT</option>
+        <option value="NAND">NAND</option>
+        <option value="NOR">NOR</option>
+        <option value="XOR">XOR</option>
+        <option value="XNOR">XNOR</option>
+      </select>
+
+      <div
+        class="flex flex-col sm:flex-row justify-around items-center mt-6 gap-6"
+      >
+        <div class="text-center">
+          <label class="block mb-2 text-yellow-200 font-semibold"
+            >Input A</label
+          >
+          <label class="switch">
+            <input type="checkbox" id="inputA" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div id="inputBContainer" class="text-center">
+          <label class="block mb-2 text-yellow-200 font-semibold"
+            >Input B</label
+          >
+          <label class="switch">
+            <input type="checkbox" id="inputB" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="text-center">
+          <h2 class="text-yellow-200 font-semibold mb-2">Output</h2>
+          <div class="lamp mx-auto" id="lampOutput"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="tabel">
+      <h2 class="text-xl font-bold text-yellow-200">Tabel Kebenaran</h2>
+      <table>
+        <thead>
+          <tr id="tableHeader"></tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <script>
+      const gateSelect = document.getElementById("gateSelect");
+      const inputA = document.getElementById("inputA");
+      const inputB = document.getElementById("inputB");
+      const lamp = document.getElementById("lampOutput");
+      const tableHeader = document.getElementById("tableHeader");
+      const tableBody = document.getElementById("tableBody");
+      const inputBContainer = document.getElementById("inputBContainer");
+
+      function calculate() {
+        const A = inputA.checked ? 1 : 0;
+        const B = inputB ? (inputB.checked ? 1 : 0) : 0;
+        const gate = gateSelect.value;
+        let output = 0;
+
+        switch (gate) {
+          case "AND":
+            output = A & B;
+            break;
+          case "OR":
+            output = A | B;
+            break;
+          case "NOT":
+            output = A ^ 1;
+            break;
+          case "NAND":
+            output = (A & B) ^ 1;
+            break;
+          case "NOR":
+            output = (A | B) ^ 1;
+            break;
+          case "XOR":
+            output = A ^ B;
+            break;
+          case "XNOR":
+            output = A ^ B ^ 1;
+            break;
+        }
+        lamp.classList.toggle("on", output === 1);
+      }
+
+      function generateTruthTable() {
+        const gate = gateSelect.value;
+        tableHeader.innerHTML = "";
+        tableBody.innerHTML = "";
+
+        if (gate === "NOT") {
+          inputBContainer.style.display = "none";
+          tableHeader.innerHTML = "<th>A</th><th>Output</th>";
+
+          [0, 1].forEach((A) => {
+            tableBody.innerHTML += `<tr><td>${A}</td><td>${A ^ 1}</td></tr>`;
+          });
+        } else {
+          inputBContainer.style.display = "block";
+          tableHeader.innerHTML = "<th>A</th><th>B</th><th>Output</th>";
+
+          [0, 1].forEach((A) => {
+            [0, 1].forEach((B) => {
+              let output = 0;
+
+              switch (gate) {
+                case "AND":
+                  output = A & B;
+                  break;
+                case "OR":
+                  output = A | B;
+                  break;
+                case "NAND":
+                  output = (A & B) ^ 1;
+                  break;
+                case "NOR":
+                  output = (A | B) ^ 1;
+                  break;
+                case "XOR":
+                  output = A ^ B;
+                  break;
+                case "XNOR":
+                  output = A ^ B ^ 1;
+                  break;
+              }
+              tableBody.innerHTML += `<tr><td>${A}</td><td>${B}</td><td>${output}</td></tr>`;
+            });
+          });
+        }
+      }
+
+      gateSelect.addEventListener("change", () => {
+        generateTruthTable();
+        calculate();
+      });
+      inputA.addEventListener("change", calculate);
+      inputB.addEventListener("change", calculate);
+
+      generateTruthTable();
+      calculate();
+
+      const menuBtn = document.getElementById("menuBtn");
+      const mobileMenu = document.getElementById("mobileMenu");
+
+      menuBtn.addEventListener("click", () => {
+        mobileMenu.classList.toggle("hidden");
+
+        if (!mobileMenu.classList.contains("hidden")) {
+          menuBtn.style.transform = "rotate(90deg)";
+          menuBtn.innerHTML = "✖";
+        } else {
+          menuBtn.style.transform = "rotate(0deg)";
+          menuBtn.innerHTML = "☰";
+        }
+      });
+    </script>
+  </body>
+</html>

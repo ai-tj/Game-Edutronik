@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png " href="logo-edutronik.png" />
+    <title>Mini Game Arduino Virtual</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #1e1e2f;
+        color: #fff;
+        margin: 0;
+        padding: 0;
+        text-align: center;
+      }
+
+      nav ul li a {
+        position: relative;
+        padding-bottom: 4px;
+        transition: 0.3s ease;
+      }
+
+      nav ul li a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 0%;
+        height: 2px;
+        background: #ffcc00;
+        transition: width 0.3s ease;
+        border-radius: 2px;
+      }
+
+      nav ul li a:hover::after {
+        width: 100%;
+      }
+
+      nav ul li a:hover {
+        color: #ffcc00;
+        transform: translateY(-2px);
+        text-shadow: 0 0 6px #ffcc00;
+      }
+
+      .game-container {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 30px;
+        margin-top: 20px;
+        padding: 20px;
+      }
+
+      .board,
+      .buzzer-card {
+        background: #2e2e4d;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        width: 400px;
+      }
+
+      .led {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #555;
+        margin: 10px auto;
+        transition: 0.3s;
+        box-shadow: 0 0 10px #000;
+      }
+
+      .led.on {
+        background: #0f0;
+        box-shadow: 0 0 20px #0f0, 0 0 40px #0f0;
+      }
+
+      .motor {
+        width: 60px;
+        height: 60px;
+        background: #888;
+        margin: 10px auto;
+        border-radius: 8px;
+        transition: transform 0.3s;
+      }
+
+      .motor.on {
+        transform: rotate(360deg);
+        background: #ff6600;
+      }
+
+      textarea {
+        width: 90%;
+        height: 120px;
+        border-radius: 8px;
+        padding: 10px;
+        background: #1e1e2f;
+        color: #fff;
+        border: 1px solid #555;
+        font-family: monospace;
+        margin-bottom: 10px;
+      }
+
+      button {
+        padding: 10px 20px;
+        font-size: 16px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        background: #ffcc00;
+        color: #1e1e2f;
+        margin-top: 5px;
+        transition: 0.3s;
+      }
+
+      button:hover {
+        background: #e6b800;
+      }
+    </style>
+  </head>
+
+  <body>
+    <nav
+      class="fixed top-0 left-0 w-full bg-white/10 backdrop-blur-md shadow z-50"
+    >
+      <div
+        class="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 py-3"
+      >
+        <a
+          href="index.html"
+          class="flex items-center text-lg sm:text-xl font-bold text-white drop-shadow-lg gap-2 transition-transform hover:scale-105"
+        >
+          <img
+            src="logo-edutronik.png"
+            alt="Logo"
+            class="w-8 h-8 rounded-full"
+          />
+          Edutronik.edu
+        </a>
+
+        <ul
+          class="hidden sm:flex text-white font-medium space-x-6 sm:space-x-10"
+        >
+          <li><a href="index.html">Home</a></li>
+          <li><a href="index.html#fitur">Fitur</a></li>
+          <li><a href="kontak.html">Kontak</a></li>
+        </ul>
+
+        <button
+          id="menuBtn"
+          class="sm:hidden text-white text-3xl transition-transform duration-300"
+        >
+          ☰
+        </button>
+      </div>
+
+      <div
+        id="mobileMenu"
+        class="hidden sm:hidden flex flex-col bg-black/40 backdrop-blur-md text-white text-center py-4 space-y-3 transition-all duration-300"
+      >
+        <a href="index.html">Home</a>
+        <a href="index.html#fitur">Fitur</a>
+        <a href="kontak.html">Kontak</a>
+      </div>
+    </nav>
+
+    <h1 class="mt-28 text-3xl sm:text-4xl font-extrabold text-yellow-300 px-4">
+      Mini Arduino Virtual
+    </h1>
+
+    <div class="game-container">
+      <div class="board">
+        <h2 id="fitur">Arduino Virtual</h2>
+        <div class="led" id="led1"></div>
+        <div class="motor" id="motor1"></div>
+
+        <div class="sensor">
+          <label>Sensor LDR (cahaya)</label>
+          <input type="range" id="sensor1" min="0" max="1023" value="500" />
+          <span id="sensorValue">500</span>
+        </div>
+
+        <textarea
+          id="codeArea"
+          placeholder="example:
+        if(sensorValue > 600) { turnOnLED(); turnOnMotor(); playBuzzer(); } else { turnOffLED(); turnOffMotor(); stopBuzzer(); }""
+        ></textarea>
+
+        <button onclick="runCode()">Jalankan Kode Arduino</button>
+        <div id="output"></div>
+      </div>
+
+      <div class="buzzer-card">
+        <h2>Buzzer Virtual</h2>
+
+        <label>Frekuensi (Hz): <span id="freqValue">440</span></label>
+        <input type="range" id="freq" min="100" max="2000" value="440" />
+
+        <textarea
+          id="buzzerCodeArea"
+          placeholder="example:
+          playBuzzer(1000); setTimeout(() => stopBuzzer(), 500);"
+        ></textarea>
+
+        <button onclick="runBuzzerCode()">Jalankan Kode Buzzer</button>
+        <button onclick="stopBuzzer()">Stop Buzzer</button>
+        <div id="buzzerOutput"></div>
+      </div>
+    </div>
+
+    <script>
+      const menuBtn = document.getElementById("menuBtn");
+      const mobileMenu = document.getElementById("mobileMenu");
+
+      menuBtn.addEventListener("click", () => {
+        mobileMenu.classList.toggle("hidden");
+
+        if (!mobileMenu.classList.contains("hidden")) {
+          menuBtn.style.transform = "rotate(90deg)";
+          menuBtn.innerHTML = "✖";
+        } else {
+          menuBtn.style.transform = "rotate(0deg)";
+          menuBtn.innerHTML = "☰";
+        }
+      });
+
+      const sensorSlider = document.getElementById("sensor1");
+      const sensorValueDisplay = document.getElementById("sensorValue");
+      let sensorValue = parseInt(sensorSlider.value);
+
+      sensorSlider.addEventListener("input", () => {
+        sensorValue = parseInt(sensorSlider.value);
+        sensorValueDisplay.innerText = sensorValue;
+      });
+
+      const led = document.getElementById("led1");
+      const motor = document.getElementById("motor1");
+
+      function turnOnLED() {
+        led.classList.add("on");
+      }
+      function turnOffLED() {
+        led.classList.remove("on");
+      }
+
+      function turnOnMotor() {
+        motor.classList.add("on");
+        setTimeout(() => motor.classList.remove("on"), 500);
+      }
+      function turnOffMotor() {
+        motor.classList.remove("on");
+      }
+
+      function runCode() {
+        const userCode = document.getElementById("codeArea").value;
+        try {
+          const func = new Function(
+            "sensorValue",
+            "turnOnLED",
+            "turnOffLED",
+            "turnOnMotor",
+            "turnOffMotor",
+            "playBuzzer",
+            "stopBuzzer",
+            userCode
+          );
+
+          func(
+            sensorValue,
+            turnOnLED,
+            turnOffLED,
+            turnOnMotor,
+            turnOffMotor,
+            playBuzzer,
+            stopBuzzer
+          );
+
+          output.innerText = "Kode dijalankan berhasil ✅";
+        } catch (e) {
+          output.innerText = "Error: " + e.message;
+        }
+      }
+
+      let audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      let oscillator = null;
+
+      const freqSlider = document.getElementById("freq");
+      const freqValue = document.getElementById("freqValue");
+
+      freqSlider.addEventListener("input", () => {
+        freqValue.innerText = freqSlider.value;
+        if (oscillator)
+          oscillator.frequency.setValueAtTime(
+            freqSlider.value,
+            audioCtx.currentTime
+          );
+      });
+
+      function playBuzzer(frequency = parseInt(freqSlider.value)) {
+        if (!oscillator) {
+          oscillator = audioCtx.createOscillator();
+          oscillator.type = "square";
+          oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+          oscillator.connect(audioCtx.destination);
+          oscillator.start();
+        }
+      }
+
+      function stopBuzzer() {
+        if (oscillator) {
+          oscillator.stop();
+          oscillator.disconnect();
+          oscillator = null;
+        }
+      }
+
+      function runBuzzerCode() {
+        const userCode = document.getElementById("buzzerCodeArea").value;
+        try {
+          const func = new Function(
+            "playBuzzer",
+            "stopBuzzer",
+            "frequency",
+            userCode
+          );
+          func(playBuzzer, stopBuzzer, parseInt(freqSlider.value));
+
+          buzzerOutput.innerText = "Kode buzzer dijalankan ✅";
+        } catch (e) {
+          buzzerOutput.innerText = "Error: " + e.message;
+        }
+      }
+    </script>
+  </body>
+</html>

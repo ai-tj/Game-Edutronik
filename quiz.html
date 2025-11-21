@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz Elektronika</title>
+    <link rel="icon" type="image/png " href="logo-edutronik.png" />
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #1e1e2f;
+        color: #fff;
+        margin: 0;
+        padding: 0;
+        text-align: center;
+      }
+
+      .quiz-container {
+        background: #2e2e4d;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      .question {
+        font-size: 20px;
+        margin-bottom: 20px;
+      }
+
+      .options {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .option {
+        background: #444;
+        padding: 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.3s;
+        font-size: 18px;
+      }
+
+      .option:hover {
+        background: #555;
+      }
+
+      .option.correct {
+        background: #28a745 !important;
+      }
+
+      .option.wrong {
+        background: #dc3545 !important;
+      }
+
+      button {
+        padding: 10px 20px;
+        font-size: 16px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        background: #ffcc00;
+        color: #1e1e2f;
+        transition: 0.3s;
+        margin-top: 10px;
+      }
+
+      button:hover {
+        background: #e6b800;
+      }
+
+      #score {
+        font-size: 20px;
+        margin-top: 15px;
+      }
+
+      nav ul li a {
+        position: relative;
+        padding-bottom: 3px;
+        transition: 0.3s ease;
+      }
+
+      nav ul li a::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0%;
+        height: 2px;
+        background: #ffcc00;
+        transition: 0.3s;
+      }
+
+      nav ul li a:hover::after {
+        width: 100%;
+      }
+
+      nav ul li a:hover {
+        color: #ffcc00;
+      }
+    </style>
+  </head>
+
+  <body>
+    <nav
+      class="fixed top-0 left-0 w-full bg-white/10 backdrop-blur-md shadow z-50"
+    >
+      <div
+        class="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 py-3"
+      >
+        <a
+          href="index.html"
+          class="flex items-center text-lg sm:text-xl font-bold text-white drop-shadow-lg gap-2 hover:scale-105 transition"
+        >
+          <img
+            src="logo-edutronik.png"
+            class="w-8 h-8 rounded-full"
+            alt="Logo"
+          />
+          Edutronik.edu
+        </a>
+
+        <ul class="hidden sm:flex text-white font-medium space-x-8">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="index.html#fitur">Fitur</a></li>
+          <li><a href="kontak.html">Kontak</a></li>
+        </ul>
+
+        <button id="menuBtn" class="sm:hidden text-white text-2xl">☰</button>
+      </div>
+
+      <div
+        id="mobileMenu"
+        class="hidden sm:hidden flex flex-col bg-black/40 backdrop-blur-md text-white text-center py-3 space-y-3"
+      >
+        <a href="index.html">Home</a>
+        <a href="index.html#fitur">Fitur</a>
+        <a href="kontak.html">Kontak</a>
+      </div>
+    </nav>
+
+    <h1 class="mt-28 text-3xl sm:text-4xl font-extrabold text-yellow-300 px-4">
+      Quiz Elektronika
+    </h1>
+
+    <div class="quiz-container" id="quiz-container">
+      <div class="question" id="question">Pertanyaan akan muncul di sini</div>
+      <div class="options" id="options"></div>
+      <button onclick="nextQuestion()">Pertanyaan Berikutnya</button>
+      <div id="score">Skor: 0</div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          question: "Simbol komponen resistor adalah …",
+          options: ["🟫", "🔺", "||", "💡"],
+          answer: "🟫",
+        },
+        {
+          question: "Fungsi kapasitor dalam rangkaian listrik adalah …",
+          options: [
+            "Menyimpan muatan listrik",
+            "Mengubah arus AC ke DC",
+            "Menghantarkan listrik tanpa hambatan",
+            "Menyalakan lampu",
+          ],
+          answer: "Menyimpan muatan listrik",
+        },
+        {
+          question: "Simbol LED adalah …",
+          options: ["💡", "🟫", "||", "🔀"],
+          answer: "💡",
+        },
+        {
+          question:
+            "Hukum Ohm menyatakan bahwa tegangan (V) sebanding dengan …",
+          options: [
+            "Arus (I) x Resistansi (R)",
+            "Kapasitansi x Arus",
+            "Transistor x LED",
+            "Daya x Waktu",
+          ],
+          answer: "Arus (I) x Resistansi (R)",
+        },
+        {
+          question: "Simbol transistor adalah …",
+          options: ["🔺", "🟫", "💡", "||"],
+          answer: "🔺",
+        },
+        {
+          question: "Fungsi resistor dalam rangkaian adalah …",
+          options: [
+            "Membatasi arus listrik",
+            "Menyimpan listrik",
+            "Menghantarkan arus penuh",
+            "Menyalakan lampu",
+          ],
+          answer: "Membatasi arus listrik",
+        },
+        {
+          question: "Simbol kapasitor dalam rangkaian listrik adalah …",
+          options: ["||", "🟫", "💡", "🔺"],
+          answer: "||",
+        },
+        {
+          question: "Transistor digunakan untuk …",
+          options: [
+            "Menguatkan sinyal",
+            "Menyimpan listrik",
+            "Membatasi arus",
+            "Menghantarkan tanpa hambatan",
+          ],
+          answer: "Menguatkan sinyal",
+        },
+        {
+          question: "Satuan resistansi adalah …",
+          options: ["Ohm", "Ampere", "Volt", "Farad"],
+          answer: "Ohm",
+        },
+        {
+          question: "Satuan kapasitansi adalah …",
+          options: ["Farad", "Ohm", "Volt", "Ampere"],
+          answer: "Farad",
+        },
+        {
+          question: "Arus listrik diukur dengan alat …",
+          options: ["Amperemeter", "Voltmeter", "Ohmmeter", "Multimeter"],
+          answer: "Amperemeter",
+        },
+        {
+          question: "Tegangan listrik diukur dengan alat …",
+          options: ["Voltmeter", "Amperemeter", "Ohmmeter", "Resistor"],
+          answer: "Voltmeter",
+        },
+        {
+          question: "Simbol saklar adalah …",
+          options: ["🔀", "💡", "🟫", "||"],
+          answer: "🔀",
+        },
+        {
+          question: "Fungsi LED dalam rangkaian adalah …",
+          options: [
+            "Menunjukkan arus mengalir",
+            "Menyimpan listrik",
+            "Membatasi arus",
+            "Menguatkan sinyal",
+          ],
+          answer: "Menunjukkan arus mengalir",
+        },
+        {
+          question: "Hukum Kirchoff digunakan untuk …",
+          options: [
+            "Menentukan arus dan tegangan di rangkaian",
+            "Mengukur resistansi",
+            "Menyalakan lampu",
+            "Menghitung daya motor",
+          ],
+          answer: "Menentukan arus dan tegangan di rangkaian",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+
+      function loadQuestion() {
+        const q = quizData[currentQuestion];
+        document.getElementById("question").innerText = q.question;
+
+        const optionsDiv = document.getElementById("options");
+        optionsDiv.innerHTML = "";
+
+        q.options.forEach((option) => {
+          const div = document.createElement("div");
+          div.classList.add("option");
+          div.innerText = option;
+          div.onclick = () => checkAnswer(option, div);
+          optionsDiv.appendChild(div);
+        });
+      }
+
+      function checkAnswer(selected, element) {
+        const correctAnswer = quizData[currentQuestion].answer;
+
+        if (selected === correctAnswer) {
+          element.classList.add("correct");
+          score += 10;
+        } else {
+          element.classList.add("wrong");
+          document.querySelectorAll(".option").forEach((opt) => {
+            if (opt.innerText === correctAnswer) opt.classList.add("correct");
+          });
+        }
+
+        document.getElementById("score").innerText = "Skor: " + score;
+        document
+          .querySelectorAll(".option")
+          .forEach((opt) => (opt.onclick = null));
+      }
+
+      function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+          loadQuestion();
+        } else {
+          document.getElementById("quiz-container").innerHTML = `
+            <h2>Quiz Selesai!</h2>
+            <p>Skor Akhir: ${score}</p>
+            <button onclick="restartQuiz()">Mulai Ulang</button>
+          `;
+        }
+      }
+
+      function restartQuiz() {
+        currentQuestion = 0;
+        score = 0;
+
+        document.getElementById("quiz-container").innerHTML = `
+          <div class="question" id="question"></div>
+          <div class="options" id="options"></div>
+          <button onclick="nextQuestion()">Pertanyaan Berikutnya</button>
+          <div id="score">Skor: 0</div>
+        `;
+        loadQuestion();
+      }
+
+      loadQuestion();
+
+      document.getElementById("menuBtn").onclick = () => {
+        document.getElementById("mobileMenu").classList.toggle("hidden");
+      };
+    </script>
+  </body>
+</html>
